@@ -1,0 +1,34 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  labels:
+    agent: Fun Trump Message Generator
+    environment: staging
+    managed-by: caminu
+  name: Fun Trump Message Generator-staging
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '10'
+        autoscaling.knative.dev/minScale: '0'
+        run.googleapis.com/cpu-throttling: 'false'
+    spec:
+      containers:
+      - env:
+        - name: ENVIRONMENT
+          value: staging
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: latest
+              name: openai-api-key
+        image: gcr.io/${PROJECT_ID}/Fun Trump Message Generator:${IMAGE_TAG}
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+      serviceAccountName: Fun Trump Message Generator-sa
